@@ -1,0 +1,28 @@
+rules:
+  - id: sql-injection-string-concat
+    languages: [python]
+    severity: ERROR
+    message: "Possible SQL injection via string concatenation in a query."
+    patterns:
+      - pattern: $CURSOR.execute("..." + $VAR)
+
+  - id: command-injection-shell-true
+    languages: [python]
+    severity: ERROR
+    message: "subprocess call with shell=True and concatenated input risks command injection."
+    patterns:
+      - pattern: subprocess.run(... + $VAR, shell=True, ...)
+
+  - id: dangerous-eval-usage
+    languages: [python]
+    severity: WARNING
+    message: "Use of eval() on file/user input can lead to arbitrary code execution."
+    patterns:
+      - pattern: eval(...)
+
+  - id: hardcoded-aws-key
+    languages: [python]
+    severity: ERROR
+    message: "Hardcoded value resembling an AWS access key."
+    patterns:
+      - pattern: $VAR = "AKIA..."

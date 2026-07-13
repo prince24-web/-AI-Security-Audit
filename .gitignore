@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+venv/
+output/scans/*
+output/reports/*
+!output/scans/.gitkeep
+!output/reports/.gitkeep
