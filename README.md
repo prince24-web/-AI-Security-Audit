@@ -29,6 +29,110 @@ Instead of forcing developers to manually inspect thousands of lines of scanner 
 
 ---
 
+# 🚀 Getting Started & How to Use
+
+### 1. Prerequisites
+
+- **Python 3.11** (Recommended on Windows for pre-built Semgrep binary wheels)
+- **Gitleaks**:
+  - **Windows:** Download binary from [Gitleaks GitHub Releases](https://github.com/gitleaks/gitleaks/releases) and place `gitleaks.exe` on your `PATH` (or run `winget install Gitleaks.Gitleaks`).
+  - **macOS:** `brew install gitleaks`
+  - **Linux:** `curl -sSL https://raw.githubusercontent.com/gitleaks/gitleaks/master/scripts/install.sh | sh`
+- **Google Gemini API Key:** Obtain from [Google AI Studio](https://aistudio.google.com/apikey).
+
+---
+
+### 2. Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/prince24-web/-AI-Security-Audit.git
+cd -AI-Security-Audit
+
+# Create and activate a virtual environment (Python 3.11 recommended)
+python -m venv .venv
+
+# On Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# On macOS/Linux:
+source .venv/bin/activate
+
+# Install Python dependencies
+pip install -r requirements.txt
+```
+
+---
+
+### 3. Environment Configuration
+
+Copy the example configuration file and add your Gemini API key:
+
+```bash
+# Windows (PowerShell)
+Copy-Item .env.example .env
+
+# macOS / Linux
+cp .env.example .env
+```
+
+Open `.env` and set your key:
+```env
+GEMINI_API_KEY=your_actual_gemini_api_key_here
+# Optional: customize model (default: gemini-3.6-flash)
+GEMINI_MODEL=gemini-3.6-flash
+```
+
+---
+
+### 4. Running an Audit
+
+```bash
+# 1. Full Audit with AI Remediation (Gemini 3.6 Flash)
+python main.py /path/to/target/project
+
+# 2. Fast Audit without AI (raw scanner findings only, fast & offline)
+python main.py /path/to/target/project --skip-ai
+
+# 3. Filter by Severity threshold (LOW, MEDIUM, HIGH, CRITICAL)
+python main.py /path/to/target/project --min-severity MEDIUM
+
+# 4. Custom Report Output Path
+python main.py /path/to/target/project --out output/reports/my_audit.md
+
+# 5. Offline / Local Semgrep Rules (avoids remote registry download)
+python main.py /path/to/target/project --semgrep-config rules/basic.yml
+```
+
+The generated report will be saved to `output/reports/report.md` by default.
+
+---
+
+### 5. Test Against the Included Sample App
+
+The repository includes a deliberately vulnerable test app in `test_project/` containing SQL injection, command injection, unsafe `eval()`, and outdated pinned dependencies.
+
+```bash
+# Fast check (without AI)
+python main.py test_project --skip-ai --min-severity LOW
+
+# Full run with AI remediation
+python main.py test_project --min-severity MEDIUM
+```
+
+---
+
+### ⚙️ Command-Line Options Reference
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `target_dir` | *(Required)* | Path to the codebase or directory to audit. |
+| `--min-severity` | `LOW` | Minimum severity to include in the report (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`). |
+| `--skip-ai` | `False` | Skip LLM remediation calls and output raw scanner findings only. |
+| `--out` | `output/reports/report.md` | Path where the markdown report will be saved. |
+| `--semgrep-config` | `auto` | Semgrep ruleset: `'auto'` (pulls community rules online) or a local file e.g. `rules/basic.yml`. |
+
+---
+
 #  Core Workflow
 
 The prototype follows a five-stage pipeline.
@@ -73,7 +177,7 @@ Thousands of unnecessary lines are discarded.
 
 ## 4. AI Transformation
 
-The cleaned findings are sent to **Gemini 2.5 Flash**.
+The cleaned findings are sent to **Gemini 3.6 Flash** (or your configured `GEMINI_MODEL`).
 
 Instead of presenting confusing security alerts, Gemini:
 
@@ -187,7 +291,7 @@ Runs all security scanners inside isolated Docker containers.
 
 ---
 
-## Gemini 2.5 Flash
+## Gemini 3.6 Flash (or configured GEMINI_MODEL)
 
 ### Purpose
 

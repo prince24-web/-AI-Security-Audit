@@ -19,7 +19,7 @@ from parsers.semgrep_parser import parse_semgrep
 from parsers.gitleaks_parser import parse_gitleaks
 from parsers.dependency_parser import parse_dependency_audit
 
-from ai.gemini import get_remediation
+from ai.gemini import get_remediation, get_batch_remediations
 from reports.report_generator import generate_report
 from utils.logger import get_logger
 
@@ -67,16 +67,9 @@ def collect_findings(target_dir: str, semgrep_config: str = "auto") -> list[dict
     return findings
 
 
-def get_remediations(findings: list[dict], max_workers: int = 1) -> list[dict]:
-    log.info(f"Sending {len(findings)} findings to Gemini for remediation ...")
-    remediations = [None] * len(findings)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-        future_to_idx = {pool.submit(get_remediation, f): i for i, f in enumerate(findings)}
-        for future in concurrent.futures.as_completed(future_to_idx):
-            idx = future_to_idx[future]
-            remediations[idx] = future.result()
-            log.info(f"  [{idx + 1}/{len(findings)}] remediation generated")
-    return remediations
+def get_remediations(findings: list[dict], batch_size: int = 15) -> list[dict]:
+    log.info(f"Sending {len(findings)} findings to Gemini for batched remediation ...")
+    return get_batch_remediations(findings, batch_size=batch_size)
 
 
 def audit(target_dir: str, min_severity: str = "LOW", skip_ai: bool = False, out_path: str = "output/reports/report.md", semgrep_config: str = "auto"):
