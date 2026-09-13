@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Security Audit Pipeline — Academic Defense Slide Deck (3 Minutes)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #f1f5f9;
+      --slide-bg: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-accent: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-sub: #475569;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --primary-dark: #1d4ed8;
+      --accent-emerald: #10b981;
+      --accent-emerald-light: #ecfdf5;
+      --accent-amber: #f59e0b;
+      --accent-amber-light: #fffbeb;
+      --accent-rose: #ef4444;
+      --accent-rose-light: #fef2f2;
+      --accent-purple: #8b5cf6;
+      --accent-purple-light: #f5f3ff;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Application Bar */
+    header.deck-header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: var(--primary);
+      border-radius: 50%;
+    }
+
+    .project-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Timer Widget */
+    .timer-widget {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .timer-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .timer-display.warning {
+      color: var(--accent-amber);
+    }
+
+    .timer-display.danger {
+      color: var(--accent-rose);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .timer-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .timer-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    /* Deck Action Toolbar */
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-accent);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    .btn-active {
+      background: #e0e7ff;
+      color: var(--primary);
+      border-color: #c7d2fe;
+    }
+
+    /* Main Deck Stage */
+    main.stage-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      position: relative;
+    }
+
+    /* 16:9 Presentation Frame */
+    .slide-viewport {
+      width: 100%;
+      max-width: 1140px;
+      aspect-ratio: 16 / 9;
+      background: var(--slide-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.05);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 44px 56px;
+      display: none;
+      flex-direction: column;
+      opacity: 0;
+      transition: opacity 0.25s ease-in-out;
+      background: #ffffff;
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      z-index: 10;
+    }
+
+    /* Slide Header */
+    .slide-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      gap: 16px;
+    }
+
+    .slide-cat-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .badge-blue { background: var(--primary-light); color: var(--primary); }
+    .badge-amber { background: var(--accent-amber-light); color: #d97706; }
+    .badge-green { background: var(--accent-emerald-light); color: #059669; }
+    .badge-rose { background: var(--accent-rose-light); color: var(--accent-rose); }
+    .badge-purple { background: var(--accent-purple-light); color: var(--accent-purple); }
+
+    .slide-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-subtitle {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .slide-number-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Slide Content Bodies */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Grid Layouts */
+    .grid-3-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .grid-2-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .grid-5-col {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+
+    /* Modern Card Elements */
+    .card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .card ul {
+      list-style-position: inside;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    .card ul li {
+      margin-bottom: 4px;
+    }
+
+    /* Code Snippet Displays */
+    .code-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      line-height: 1.5;
+      border: 1px solid #334155;
+    }
+
+    .code-diff-add { color: #4ade80; }
+    .code-diff-del { color: #f87171; }
+    .code-keyword { color: #38bdf8; }
+    .code-string { color: #fbbf24; }
+
+    /* Pipeline Arrow Sequence */
+    .pipeline-step-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px 12px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .step-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .step-desc {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+
+    /* Comparison Metric Cards */
+    .metric-hero {
+      text-align: center;
+      padding: 24px 16px;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric-value {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 6px;
+      letter-spacing: -0.03em;
+    }
+
+    .metric-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Embedded Image Container (Optional toggle) */
+    .embedded-slide-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+    }
+
+    /* Bottom Control Bar */
+    .slide-footer-nav {
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding: 0 4px;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      margin: 0 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 10%;
+      transition: width 0.2s ease;
+    }
+
+    /* Speaker Notes Panel (Drawer) */
+    .notes-drawer {
+      width: 100%;
+      max-width: 1140px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin-top: 14px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .notes-header {
+      padding: 12px 18px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .notes-header h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notes-content {
+      padding: 18px 24px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text-sub);
+      display: block;
+    }
+
+    .notes-content.collapsed {
+      display: none;
+    }
+
+    .speech-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.94rem;
+      color: #1e293b;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .defense-qa-box {
+      background: #fffbeb;
+      border-left: 4px solid var(--accent-amber);
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.85rem;
+      color: #92400e;
+    }
+
+    /* Print Stylesheet */
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      header.deck-header,
+      .slide-footer-nav,
+      .notes-drawer,
+      .toolbar-actions {
+        display: none !important;
+      }
+      main.stage-container {
+        padding: 0;
+      }
+      .slide-viewport {
+        box-shadow: none;
+        max-width: 100%;
+        border-radius: 0;
+      }
+      .slide {
+        display: flex !important;
+        opacity: 1 !important;
+        position: relative !important;
+        page-break-after: always;
+        height: 100vh;
+        aspect-ratio: 16 / 9;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header / Presenter Dashboard -->
+  <header class="deck-header">
+    <div class="brand-section">
+      <div class="brand-badge">Academic Defense</div>
+      <div class="project-title">AI Security Audit Pipeline for Vibe-Coded Applications</div>
+    </div>
+
+    <!-- Live 3-Minute Presenter Countdown -->
+    <div class="timer-widget">
+      <span>⏱️</span>
+      <div class="timer-display" id="timerDisplay">03:00</div>
+      <button class="timer-btn" id="startTimerBtn">Start</button>
+      <button class="timer-btn" id="resetTimerBtn">Reset</button>
+    </div>
+
+    <!-- Action Toolbar -->
+    <div class="toolbar-actions">
+      <button class="btn" id="toggleNotesBtn">📝 Speaker Notes (N)</button>
+      <button class="btn" id="exportPngBtn">📸 Save Slide (PNG)</button>
+      <button class="btn btn-primary" id="fullscreenBtn">⛶ Fullscreen (F)</button>
+    </div>
+  </header>
+
+  <!-- Presentation Stage -->
+  <main class="stage-container">
+    <div class="slide-viewport" id="slideViewport">
+
+      <!-- SLIDE 1: Title & Executive Summary -->
+      <section class="slide active" id="slide-1">
+        <div class="slide-topbar">
+          <div>
+            <span class="slide-cat-badge badge-blue">Project Defense • 3-Minute Briefing</span>
+            <h1 class="slide-title">AI Security Audit Pipeline for Vibe-Coded Applications</h1>
+            <p class="slide-subtitle">Automating Vulnerability Detection, Noise Triage, and AI-Driven Remediation</p>
+          </div>
+          <div class="slide-number-tag">Slide 01 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3-col" style="margin-top: 10px;">
+            <div class="card" style="border-top: 4px solid var(--primary);">
+              <div class="card-icon" style="background: var(--primary-light); color: var(--primary);">🛡️</div>
+              <h3 class="card-title">Multi-Engine SAST & SCA</h3>
+              <p class="card-desc">Orchestrates Semgrep AST rules, Gitleaks Shannon Entropy analysis, and pip-audit/OSV dependency checks in unified execution.</p>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--accent-emerald);">
+              <div class="card-icon" style="background: var(--accent-emerald-light); color: var(--accent-emerald);">🧹</div>
+              <h3 class="card-title">Normalization & Triage</h3>
+              <p class="card-desc">Filters thousands of noisy raw JSON lines into a clean 7-field schema with tuple deduplication, eliminating alert fatigue.</p>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--accent-purple);">
+              <div class="card-icon" style="background: var(--accent-purple-light); color: var(--accent-purple);">🤖</div>
+              <h3 class="card-title">Google Gemini 3.6 Flash</h3>
+              <p class="card-desc">Batched single-turn prompt transforms technical alerts into exploit scenarios and production-ready secure replacement code.</p>
+            </div>
+          </div>
+
+          <div style="margin-top: 24px; padding: 14px 20px; background: var(--surface-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-sub);">Key Thesis: Closing the gap between rapid AI code generation and deterministic enterprise security.</span>
+            <span style="font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; color: var(--primary); font-weight: 600;">Human-in-the-Loop • 50x Optimized</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: The Problem Space -->
+      <section class="slide" id="slide-2">
+        <div class="slide-topbar">
+          <div>
+            <span class="slide-cat-badge badge-rose">Problem Formulation</span>
+            <h2 class="slide-title">The Problem: Security Blindspots of 'Vibe Coding'</h2>
+            <p class="slide-subtitle">Generative AI accelerates rapid prototyping, but introduces critical security vectors and alert fatigue.</p>
+          </div>
+          <div class="slide-number-tag">Slide 02 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3-col">
+            <div class="card" style="background: #fffafa; border-color: #fee2e2;">
+              <div class="card-icon" style="background: #fee2e2; color: var(--accent-rose);">⚠️</div>
+              <h3 class="card-title" style="color: #991b1b;">Hallucinated Insecure Code</h3>
+              <p class="card-desc">AI models copy outdated stack patterns: raw SQL string concatenation, dangerous <code>subprocess(shell=True)</code>, and unsanitized <code>eval()</code> calls.</p>
+              <ul>
+                <li>Remote Code Execution (RCE)</li>
+                <li>SQL Injection (SQLi)</li>
+                <li>Insecure Deserialization</li>
+              </ul>
+            </div>
+
+            <div class="card" style="background: #fffdf5; border-color: #fef3c7;">
+              <div class="card-icon" style="background: #fef3c7; color: #d97706;">🔑</div>
+              <h3 class="card-title" style="color: #92400e;">Exposed Credentials</h3>
+              <p class="card-desc">Developers prompt AI with live API keys and paste them directly into source files or git history without environment abstraction.</p>
+              <ul>
+                <li>Hardcoded OpenAI/Stripe Keys</li>
+                <li>Database connection strings</li>
+                <li>JWT private signing tokens</li>
+              </ul>
+            </div>
+
+            <div class="card" style="background: #f8fafc; border-color: #e2e8f0;">
+              <div class="card-icon" style="background: #e2e8f0; color: #475569;">📢</div>
+              <h3 class="card-title" style="color: #1e293b;">Developer Alert Fatigue</h3>
+              <p class="card-desc">Legacy enterprise scanners dump 10,000+ unranked JSON lines. Developers lack the security expertise to interpret alerts or write secure patches.</p>
+              <ul>
+                <li>Excessive false positive noise</li>
+                <li>No exploit context provided</li>
+                <li>Ignored alerts leading to breaches</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: System Architecture -->
+      <section class="slide" id="slide-3">
+        <div class="slide-topbar">
+          <div>
+            <span class="slide-cat-badge badge-blue">System Design</span>
+            <h2 class="slide-title">System Architecture: The 5-Stage Pipeline</h2>
+            <p class="slide-subtitle">A deterministic Directed Acyclic Graph (DAG) converting raw security telemetry into verified remediation.</p>
+          </div>
+          <div class="slide-number-tag">Slide 03 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-5-col">
+            <div class="pipeline-step-card" style="border-top: 3px solid #3b82f6;">
+              <div class="step-number">1</div>
+              <div class="step-title">Ingestion</div>
+              <div class="step-desc">CLI orchestrates isolated subprocesses: Semgrep (SAST), Gitleaks (Secrets), pip-audit (SCA).</div>
+            </div>
+
+            <div class="pipeline-step-card" style="border-top: 3px solid #8b5cf6;">
+              <div class="step-number">2</div>
+              <div class="step-title">Normalization</div>
+              <div class="step-desc">Extracts heterogeneous JSON payloads into a uniform 7-field <code>Finding</code> data contract.</div>
+            </div>
+
+            <div class="pipeline-step-card" style="border-top: 3px solid #06b6d4;">
+              <div class="step-number">3</div>
+              <div class="step-title">Triage & Dedup</div>
+              <div class="step-desc">Applies monotonic severity cutoff (Low to Critical) and tuple-based hash deduplication.</div>
+            </div>
+
+            <div class="pipeline-step-card" style="border-top: 3px solid #f59e0b;">
+              <div class="step-number">4</div>
+              <div class="step-title">AI Remediation</div>
+              <div class="step-desc">Sends batched findings to Gemini 3.6 Flash. Strict 4-key JSON response schema.</div>
+            </div>
+
+            <div class="pipeline-step-card" style="border-top: 3px solid #10b981;">
+              <div class="step-number">5</div>
+              <div class="step-title">Report Synthesis</div>
+              <div class="step-desc">Generates human-readable Markdown with risk badges, exploit walkthroughs, and code diffs.</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 28px; background: #f8fafc; border: 1px dashed var(--border-color); border-radius: var(--radius-sm); padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-size: 0.82rem; font-weight: 600; color: var(--text-sub);">Execution Flow: <code>main.py</code> (Orchestrator) ➔ <code>scanners/</code> ➔ <code>parsers/</code> ➔ <code>ai/gemini.py</code> ➔ <code>reports/</code></span>
+            <span style="font-size: 0.75rem; background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 4px; font-weight: 700;">Deterministic DAG</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: Engine 1 - Semgrep OSS -->
+      <section class="slide" id="slide-4">
+        <div class="slide-topbar">
+          <div>
+            <span class="slide-cat-badge badge-blue">Security Engine 1</span>
+            <h2 class="slide-title">Engine 1: Semgrep OSS (SAST)</h2>
+            <p class="slide-subtitle">Semantic code analysis via Abstract Syntax Trees (AST) instead of naive regex string matching.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="assets/semgrep_logo.jpg" alt="Semgrep" style="height: 48px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border-color); background: #ffffff; padding: 4px 8px; box-shadow: var(--shadow-sm);">
+            <div class="slide-number-tag">Slide 04 / 10</div>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-col">
+            <div class="card">
+              <h3 class="card-title" style="color: var(--primary); display: flex; align-items: center; gap: 8px;">
+                <span>🌳</span> Abstract Syntax Tree (AST) Advantage
+              </h3>
+              <p class="card-desc" style="margin-bottom: 12px;">Compilers and Semgrep break code into an AST hierarchy representing language grammar and semantic dataflow.</p>
+              
+              <div style="background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.78rem;">
+                <div style="font-weight: 700; color: var(--accent-rose); margin-bottom: 4px;">❌ Naive Regex / Grep:</div>
+                <div style="color: var(--text-sub); margin-bottom: 8px;">Flags words in comments, misses split lines, zero semantic awareness.</div>
+                
+                <div style="font-weight: 700; color: var(--accent-emerald); margin-bottom: 4px;">✅ Semgrep AST Matching:</div>
+                <div style="color: var(--text-sub);">Tracks untrusted inputs entering sensitive sinks (e.g. <code>cursor.execute()</code>, <code>subprocess()</code>).</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Vulnerabilities Detected</h3>
+              <ul>
+                <li><strong>CWE-89: SQL Injection:</strong> Unsanitized user inputs concatenated into queries.</li>
+                <li><strong>CWE-78: OS Command Injection:</strong> <code>subprocess.Popen(..., shell=True)</code>.</li>
+                <li><strong>CWE-95: Code Injection:</strong> Dangerous <code>eval()</code> or <code>exec()</code> on request parameters.</li>
+                <li><strong>Custom Rules:</strong> Configurable local YAML ruleset support (<code>rules/basic.yml</code>).</li>
+              </ul>
+              
+              <div class="code-box" style="margin-top: 10px;">
+                <span class="code-diff-del">- cursor.execute("SELECT * FROM users WHERE id = " + user_id)</span><br>
+                <span class="code-diff-add">+ cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,))</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Engine 2 - Gitleaks -->
+      <section class="slide" id="slide-5">
+        <div class="slide-topbar">
+          <div>
+            <span class="slide-cat-badge badge-amber">Security Engine 2</span>
+            <h2 class="slide-title">Engine 2: Gitleaks (Secret Detection)</h2>
+            <p class="slide-subtitle">Automated credential detection scanning commit history, code, and configuration files for exposed keys.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="assets/gitleaks_logo.png" alt="Gitleaks" style="height: 48px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border-color); background: #ffffff; padding: 4px 8px; box-shadow: var(--shadow-sm);">
+            <div class="slide-number-tag">Slide 05 / 10</div>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-icon" style="background: var(--accent-amber-light); color: var(--accent-amber);">🔑</div>
+              <h3 class="card-title">Live Secret Detection in Action</h3>
+              <p class="card-desc" style="margin-bottom: 10px;">Scans commits, environment files, and code repositories to catch exposed credentials before they leak:</p>
+              
+              <div style="background: #0f172a; border: 1px solid #334155; border-radius: var(--radius-sm); padding: 12px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; line-height: 1.5;">
+                <div style="color: #64748b; margin-bottom: 6px;">// Scanning .env and git commits...</div>
+                <div style="background: rgba(239, 68, 68, 0.15); border-left: 3px solid #ef4444; padding: 6px 10px; margin-bottom: 8px; border-radius: 2px;">
+                  <span style="color: #fca5a5; font-weight: 700;">🔴 EXPOSED SECRET DETECTED:</span><br>
+                  <span style="color: #ffffff;">OPENAI_KEY = </span><span style="color: #f87171; font-weight: 700;">"sk-proj-9m4K29d481..."</span><br>
+                  <span style="color: #94a3b8; font-size: 0.68rem;">➔ Rule: openai-api-key | High-Entropy String</span>
+                </div>
+                <div style="background: rgba(16, 185, 129, 0.15); border-left: 3px solid #10b981; padding: 6px 10px; border-radius: 2px;">
+                  <span style="color: #6ee7b7; font-weight: 700;">🟢 SAFE VARIABLE (VERIFIED):</span><br>
+                  <span style="color: #ffffff;">DEFAULT_HOST = </span><span style="color: #34d399;">"localhost:8000"</span><br>
+                  <span style="color: #94a3b8; font-size: 0.68rem;">➔ Natural language variable, zero secret alert</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Dual-Stage Detection Architecture</h3>
+              <ul>
+                <li><strong>Stage 1: Regex Signatures:</strong> Instantly matches vendor token prefixes (OpenAI <code>sk-proj...</code>, AWS <code>AKIA...</code>, GitHub <code>ghp_...</code>, Slack).</li>
+                <li><strong>Stage 2: Randomness & Entropy Filter:</strong> Mathematical character randomness analysis accurately differentiates actual cryptographic tokens from ordinary variable names.</li>
+                <li><strong>Audit Surface:</strong> Scans active working tree, configuration files (<code>.env</code>, <code>secrets.json</code>), and uncommitted git logs.</li>
+                <li><strong>Dynamic Cross-Platform Pathing:</strong> Auto-resolves system binary or Python virtualenv binaries seamlessly.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: Engine 3 - SCA Dependency Auditing -->
+      <section class="slide" id="slide-6">
+        <div class="slide-topbar">
+          <div>
+            <span class="slide-cat-badge badge-green">Security Engine 3</span>
+            <h2 class="slide-title">Engine 3: Dependency Auditing (SCA)</h2>
+            <p class="slide-subtitle">Software Composition Analysis mapping package manifests against Open Source Vulnerability (OSV) databases.</p>
+          </div>
+          <div class="slide-number-tag">Slide 06 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3-col">
+            <div class="card">
+              <div class="card-icon" style="background: var(--accent-emerald-light); color: var(--accent-emerald);">📦</div>
+              <h3 class="card-title">Manifest Inspection</h3>
+              <p class="card-desc">Vibe coders frequently install hallucinated or outdated libraries. The scanner parses lockfiles without executing untrusted code.</p>
+              <ul>
+                <li>Python: <code>requirements.txt</code></li>
+                <li>Node.js: <code>package.json</code></li>
+                <li>Rust: <code>Cargo.toml</code></li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-icon" style="background: var(--primary-light); color: var(--primary);">🌐</div>
+              <h3 class="card-title">Authoritative CVE Feeds</h3>
+              <p class="card-desc">Queries aggregated vulnerability databases to detect unpatched flaws:</p>
+              <ul>
+                <li><strong>OSV Database:</strong> Google Open Source Vulnerabilities</li>
+                <li><strong>PyPA Advisory:</strong> Python Packaging Authority</li>
+                <li><strong>NVD / GHSA:</strong> GitHub Security Advisories & CVEs</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-icon" style="background: var(--accent-purple-light); color: var(--accent-purple);">🔄</div>
+              <h3 class="card-title">Actionable Upgrades</h3>
+              <p class="card-desc">Identifies vulnerable pinned versions (e.g. <code>requests==2.28.1</code>) and determines minimum non-vulnerable patched version releases.</p>
+              <div class="code-box" style="margin-top: 10px; font-size: 0.72rem;">
+                CVE-2023-32681 (High)<br>
+                <span class="code-diff-del">- requests==2.28.1</span><br>
+                <span class="code-diff-add">+ requests>=2.31.0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: Normalization & Deduplication -->
+      <section class="slide" id="slide-7">
+        <div class="slide-topbar">
+          <div>
+            <span class="slide-cat-badge badge-blue">Data Pipeline Layer</span>
+            <h2 class="slide-title">Data Normalization & Triage Layer</h2>
+            <p class="slide-subtitle">Resolving incompatible tool outputs into a unified data contract and eliminating redundant alerts.</p>
+          </div>
+          <div class="slide-number-tag">Slide 07 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-col">
+            <div class="card">
+              <h3 class="card-title">Unified 7-Field Finding Schema</h3>
+              <p class="card-desc" style="margin-bottom: 8px;">Every scanner finding is normalized into a strict, tool-agnostic data object:</p>
+              <div class="code-box">
+{<br>
+&nbsp;&nbsp;<span class="code-keyword">"tool"</span>: <span class="code-string">"semgrep"</span>,       <span style="color:#64748b">// Scanner origin</span><br>
+&nbsp;&nbsp;<span class="code-keyword">"file"</span>: <span class="code-string">"app/routes.py"</span>,  <span style="color:#64748b">// Relative path</span><br>
+&nbsp;&nbsp;<span class="code-keyword">"line"</span>: <span style="color:#f59e0b">42</span>,               <span style="color:#64748b">// Exact code line</span><br>
+&nbsp;&nbsp;<span class="code-keyword">"issue"</span>: <span class="code-string">"sql-injection"</span>, <span style="color:#64748b">// CWE / CVE ID</span><br>
+&nbsp;&nbsp;<span class="code-keyword">"severity"</span>: <span class="code-string">"CRITICAL"</span>,   <span style="color:#64748b">// Monotonic tag</span><br>
+&nbsp;&nbsp;<span class="code-keyword">"message"</span>: <span class="code-string">"..."</span>,         <span style="color:#64748b">// Scanner text</span><br>
+&nbsp;&nbsp;<span class="code-keyword">"snippet"</span>: <span class="code-string">"..."</span>          <span style="color:#64748b">// Code extract</span><br>
+}
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Intelligent Noise Triage</h3>
+              <ul>
+                <li><strong>Monotonic Severity Ranking:</strong><br>
+                  <code>INFO (0) &lt; LOW (1) &lt; MEDIUM (2) &lt; HIGH (3) &lt; CRITICAL (4)</code><br>
+                  Drops low-severity findings below <code>--min-severity</code> before making LLM calls.
+                </li>
+                <li style="margin-top: 12px;"><strong>Tuple-Based Deduplication:</strong><br>
+                  Vulnerability databases frequently emit redundant alerts (CVE + GHSA aliases for the same package). The pipeline hashes <code>(tool, file, issue, snippet)</code> to eliminate duplicate entries.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: AI Remediation Engine -->
+      <section class="slide" id="slide-8">
+        <div class="slide-topbar">
+          <div>
+            <span class="slide-cat-badge badge-purple">AI Core</span>
+            <h2 class="slide-title">AI Remediation Engine (Gemini 3.6 Flash)</h2>
+            <p class="slide-subtitle">Transforming raw technical vulnerabilities into structured explanations and verified code patches.</p>
+          </div>
+          <div class="slide-number-tag">Slide 08 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-col">
+            <div class="card">
+              <h3 class="card-title">Strict 4-Part JSON Output Contract</h3>
+              <p class="card-desc" style="margin-bottom: 8px;">System prompt enforces JSON schema validation without markdown wrapping:</p>
+              <ul>
+                <li><strong>1. explanation:</strong> Plain-English explanation accessible to solo developers.</li>
+                <li><strong>2. exploit_scenario:</strong> Realistic attacker walkthrough showing how the flaw can be abused.</li>
+                <li><strong>3. fix_recommendation:</strong> Security best-practice principles and mitigation steps.</li>
+                <li><strong>4. secure_code:</strong> Complete, copy-pasteable replacement code fixing the vulnerability.</li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-left: 4px solid var(--accent-emerald);">
+              <h3 class="card-title" style="color: var(--accent-emerald);">Human-in-the-Loop (HITL) Safety</h3>
+              <p class="card-desc">Addressing the critical examiner question: <em>"Can we trust LLM-generated code?"</em></p>
+              <ul style="margin-top: 10px;">
+                <li><strong>Deterministic Scanners as Source of Truth:</strong> Semgrep and OSV detect flaws objectively.</li>
+                <li><strong>Decision Support, Not Blind Execution:</strong> The AI proposes patches, but does not execute them automatically.</li>
+                <li><strong>Side-by-Side Review:</strong> The final report displays before/after diffs for developer verification before merge.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: Key Engineering Feat -->
+      <section class="slide" id="slide-9">
+        <div class="slide-topbar">
+          <div>
+            <span class="slide-cat-badge badge-green">Optimization & Benchmarks</span>
+            <h2 class="slide-title">Key Engineering Feat: The 50x Optimization</h2>
+            <p class="slide-subtitle">Slashing audit latency from ~10 minutes to ~10 seconds while cutting API quota consumption by 93%.</p>
+          </div>
+          <div class="slide-number-tag">Slide 09 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3-col">
+            <div class="metric-hero" style="border-top: 4px solid var(--accent-rose);">
+              <div class="metric-value" style="color: var(--accent-rose);">9m 29s</div>
+              <div class="metric-label">Initial Sequential Runtime</div>
+              <p style="font-size: 0.78rem; color: var(--text-sub); margin-top: 8px;">14 separate HTTP calls + naive 65s retry delay on 503 spikes. Consumed 70% of daily quota.</p>
+            </div>
+
+            <div class="metric-hero" style="border-top: 4px solid var(--accent-emerald);">
+              <div class="metric-value" style="color: var(--accent-emerald);">10.8s</div>
+              <div class="metric-label">Optimized Batched Runtime</div>
+              <p style="font-size: 0.78rem; color: var(--text-sub); margin-top: 8px;">Single batched prompt + exponential backoff with jitter. 1 API call per audit.</p>
+            </div>
+
+            <div class="metric-hero" style="border-top: 4px solid var(--primary);">
+              <div class="metric-value" style="color: var(--primary);">~50x</div>
+              <div class="metric-label">End-to-End Latency Speedup</div>
+              <p style="font-size: 0.78rem; color: var(--text-sub); margin-top: 8px;">14x quota reduction, resilient to transient rate limits, instant developer feedback.</p>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px; background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px 18px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-sub);">
+            <strong style="color: var(--text-main);">Jitter Formula Implemented:</strong> <code>delay = min(2^attempt + random_uniform(0.1, 1.0), 25.0)</code>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: Generated Audit Report Example -->
+      <section class="slide" id="slide-10">
+        <div class="slide-topbar">
+          <div>
+            <span class="slide-cat-badge badge-purple">Pipeline Output • Live Report Artifact</span>
+            <h2 class="slide-title">Generated Audit Report with AI Remediation</h2>
+            <p class="slide-subtitle">Live sample from <code>output/reports/report_with_ai.md</code> demonstrating vulnerability detection, exploit modeling, and verified code diffs.</p>
+          </div>
+          <div class="slide-number-tag">Slide 10 / 10</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-col">
+            <!-- Left Card: Live Report Preview -->
+            <div class="card" style="background: #ffffff; border: 1px solid var(--border-color); padding: 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;">
+              <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 10px;">
+                <span style="font-size: 0.88rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 6px;">
+                  <span>🛡️</span> Security Audit Report
+                </span>
+                <span style="font-size: 0.72rem; background: #ecfdf5; color: #059669; font-weight: 700; padding: 2px 8px; border-radius: 999px;">Total Findings: 14</span>
+              </div>
+
+              <div style="font-size: 0.74rem; line-height: 1.45; color: var(--text-main);">
+                <div style="font-weight: 700; color: #d97706; margin-bottom: 3px; font-size: 0.78rem;">
+                  🟠 test_project\app.py:15 — <code>sqlalchemy-execute-raw-query</code>
+                </div>
+                <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 6px;">
+                  <strong>Tool:</strong> semgrep &nbsp;|&nbsp; <strong>Severity:</strong> ERROR
+                </div>
+
+                <div style="background: #fef2f2; border-left: 3px solid #ef4444; padding: 4px 8px; margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #991b1b;">
+                  cursor.execute(query)
+                </div>
+
+                <div style="color: var(--text-sub); margin-bottom: 5px;">
+                  <strong>⚠️ Explanation:</strong> Application directly executes raw SQL query string, allowing external input manipulation and SQL Injection.
+                </div>
+
+                <div style="color: var(--text-sub); margin-bottom: 6px;">
+                  <strong>🎯 Exploit scenario:</strong> Attacker inputs <code>admin@example.com' OR '1'='1</code> to evaluate query as true and bypass authentication.
+                </div>
+
+                <div style="font-weight: 700; color: var(--accent-emerald); margin-bottom: 3px;">
+                  🛠️ Secure Replacement (Gemini 3.6 Flash):
+                </div>
+                <div class="code-box" style="padding: 8px 10px; font-size: 0.7rem; line-height: 1.4;">
+                  <span class="code-keyword">from</span> sqlalchemy <span class="code-keyword">import</span> text<br>
+                  query = text(<span class="code-string">"SELECT * FROM users WHERE email = :email"</span>)<br>
+                  cursor.execute(query, {<span class="code-string">"email"</span>: user_input})
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Card: Pipeline Impact & Engineering Summary -->
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 class="card-title" style="color: var(--primary);">Key Takeaways for Examiners</h3>
+                <ul style="margin-top: 8px;">
+                  <li><strong>Human-in-the-Loop Decision Support:</strong> Deterministic scanners ensure zero AI hallucination of fake security flaws; Gemini translates alerts into verifiable code diffs.</li>
+                  <li><strong>Exploit Context Modeling:</strong> Provides real attack scenarios so developers comprehend the risk severity instead of ignoring raw CVE IDs.</li>
+                  <li><strong>Automated Production Pipeline:</strong> Fully reproducible CLI orchestrating Semgrep, Gitleaks, pip-audit, and LLM remediation in one command.</li>
+                </ul>
+              </div>
+
+              <div style="background: #f8fafc; border: 1px dashed var(--border-color); border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 10px;">
+                <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">🚀 Final Project Milestones:</div>
+                <div style="font-size: 0.72rem; color: var(--text-sub); line-height: 1.5;">
+                  • <strong>50x Speedup:</strong> 9.5 min ➔ 10.8s via batched single-turn prompt<br>
+                  • <strong>Docker Sandboxing:</strong> Read-only container isolation in <code>docker/runner.py</code><br>
+                  • <strong>Output Deliverable:</strong> Fully formatted Markdown report ready for PR review
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Slide Navigation Footer -->
+    <div class="slide-footer-nav">
+      <div class="nav-controls">
+        <button class="btn" id="prevBtn">← Previous (Left)</button>
+        <button class="btn btn-primary" id="nextBtn">Next (Right) →</button>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 700; color: var(--text-muted);" id="slideCounter">
+        Slide 1 of 10
+      </div>
+    </div>
+
+    <!-- Interactive Speaker Notes Drawer -->
+    <div class="notes-drawer">
+      <div class="notes-header" id="notesToggleHeader">
+        <h4><span>🎙️</span> Speaker Defense Notes & 18-Second Script (Slide <span id="notesSlideNumber">1</span>)</h4>
+        <span style="font-size: 0.8rem; color: var(--text-muted);" id="notesToggleText">▼ Click to toggle</span>
+      </div>
+      <div class="notes-content" id="notesContent">
+        <div class="speech-box" id="scriptBox">
+          <!-- Dynamically populated -->
+        </div>
+        <div class="defense-qa-box" id="qaBox">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Slide Data & 3-Minute Script Database
+    const slidesData = [
+      {
+        id: 1,
+        title: "Title & Executive Summary",
+        script: "Good day, respected examiners. Today I present our AI Security Audit Pipeline—an automated, multi-engine security system engineered to safeguard 'vibe-coded' applications by bridging deterministic static security scanners with Google's Gemini 3.6 Flash to deliver actionable, verified code remediation.",
+        qa: "💡 Examiner Focus: Emphasize that the prototype bridges static analysis (SAST) with GenAI to deliver human-readable solutions."
+      },
+      {
+        id: 2,
+        title: "The Problem Space",
+        script: "Generative AI enables developers to chat full applications into existence in minutes. However, AI models frequently introduce critical vulnerabilities: SQL injection, dangerous shell execution, hardcoded API secrets, and outdated dependencies. Worse, traditional scanners produce thousands of lines of raw JSON, creating severe developer alert fatigue.",
+        qa: "💡 Examiner Question: 'Why can't developers just read Semgrep or SonarQube?' Answer: Traditional scanners cause alert fatigue and don't provide exploit context or ready-to-merge patches."
+      },
+      {
+        id: 3,
+        title: "System Architecture: 5 Stages",
+        script: "To solve this, we designed a deterministic 5-stage Directed Acyclic Graph: First, multi-engine scanner ingestion. Second, normalization into a unified schema. Third, noise triage and tuple deduplication. Fourth, batched AI remediation via Gemini. And fifth, synthesizing structured Markdown reports with side-by-side diffs.",
+        qa: "💡 Examiner Question: 'Is this an AI agent?' Answer: No, it is an AI-Augmented Deterministic Pipeline (DAG). The deterministic tools ensure predictability; the AI is a structured transformation function."
+      },
+      {
+        id: 4,
+        title: "Engine 1: Semgrep OSS (SAST)",
+        script: "Our primary SAST engine is Semgrep OSS. Unlike naive regular expressions that simply match character strings, Semgrep parses code into an Abstract Syntax Tree (AST). This gives it semantic awareness of control flow and variable dataflow, catching injection sinks without false alarms from comments or strings.",
+        qa: "💡 Examiner Question: 'Why AST over regex?' Answer: Regex is blind to grammar and generates false alarms in comments/strings. AST understands variable flows into dangerous sinks."
+      },
+      {
+        id: 5,
+        title: "Engine 2: Gitleaks (Secret Detection)",
+        script: "For exposed credentials, we integrate Gitleaks. Rather than relying on simple grep, Gitleaks scans git commits, working source trees, and .env files to flag high-entropy tokens and API keys. As illustrated on the slide, it differentiates actual exposed keys from harmless natural language variables before code reaches GitHub.",
+        qa: "💡 Examiner Question: 'How does Gitleaks catch hidden tokens?' Answer: Gitleaks combines vendor regex signatures with randomness entropy filtering to intercept secrets in commit histories and environment files."
+      },
+      {
+        id: 6,
+        title: "Engine 3: Dependency Auditing (SCA)",
+        script: "Third-party libraries represent major attack surfaces in AI-generated software. Our Software Composition Analysis engine inspects lockfiles like requirements.txt and queries the Open Source Vulnerabilities (OSV) and PyPA databases to flag known Common Vulnerabilities and Exposures (CVEs) before deployment.",
+        qa: "💡 Examiner Question: 'Does this run untrusted code?' Answer: No, pip-audit and npm audit inspect static manifest strings and query remote databases without executing packages."
+      },
+      {
+        id: 7,
+        title: "Normalization & Deduplication",
+        script: "Because security tools output incompatible data formats, we developed a normalization layer mapping all alerts into a 7-field Unified Finding Schema. We apply monotonic severity filtering from Low to Critical, and prune duplicate CVE alerts using tuple hashing to prevent wasted tokens and alert fatigue.",
+        qa: "💡 Examiner Question: 'Why tuple deduplication?' Answer: Multiple vulnerability advisories often describe the exact same package flaw under both CVE and GHSA aliases; hashing (tool, file, issue, snippet) removes redundancy."
+      },
+      {
+        id: 8,
+        title: "AI Remediation (Gemini 3.6 Flash)",
+        script: "Cleaned findings are passed to Gemini 3.6 Flash with an enforced 4-key JSON schema: plain-English explanation, real-world exploit scenario, fix recommendation, and secure replacement code. Crucially, our architecture adheres to Human-in-the-Loop safety: the deterministic scanner is the ground truth, and the AI acts as an expert decision-support copilot.",
+        qa: "💡 Examiner Question: 'Can we trust the AI code?' Answer: We do not auto-apply code. It operates as a Human-in-the-Loop system where the engineer reviews the patch before merging."
+      },
+      {
+        id: 9,
+        title: "Key Engineering Feat (50x Speedup)",
+        script: "In early testing, sequential API calls and naive 65-second sleep retries caused audits to take nearly 10 minutes. We engineered a 50x speedup by batching all findings into a single structured prompt and replacing naive sleeps with exponential backoff with randomized jitter. Audit time dropped from 9.5 minutes to 10 seconds, while slashing API quota usage by 93%.",
+        qa: "💡 Examiner Focus: Highlight this engineering optimization! Lecturers reward students who measure bottlenecks and systematically engineer algorithmic solutions."
+      },
+      {
+        id: 10,
+        title: "Generated Audit Report (Live Output)",
+        script: "Here you see the actual output report generated by our pipeline. For every raw scanner alert—such as this SQL injection finding—Gemini 3.6 Flash translates it into a plain-English explanation, an actionable exploit scenario, and a copy-paste secure replacement using parameterized queries. The deterministic scanner remains the ground truth, while the AI acts as an expert remediation copilot.",
+        qa: "💡 Examiner Focus: Point directly to the live report preview showing the vulnerable code, exploit scenario, and parameterized replacement code diff from report_with_ai.md."
+      }
+    ];
+
+    let currentSlide = 1;
+    const totalSlides = 10;
+
+    // Elements
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressFill = document.getElementById('progressFill');
+    const slideCounter = document.getElementById('slideCounter');
+    const scriptBox = document.getElementById('scriptBox');
+    const qaBox = document.getElementById('qaBox');
+    const notesSlideNumber = document.getElementById('notesSlideNumber');
+    const notesContent = document.getElementById('notesContent');
+    const toggleNotesBtn = document.getElementById('toggleNotesBtn');
+    const notesToggleHeader = document.getElementById('notesToggleHeader');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const exportPngBtn = document.getElementById('exportPngBtn');
+
+    // Timer Elements
+    const timerDisplay = document.getElementById('timerDisplay');
+    const startTimerBtn = document.getElementById('startTimerBtn');
+    const resetTimerBtn = document.getElementById('resetTimerBtn');
+    let timerDuration = 180; // 3 minutes in seconds
+    let timerRemaining = 180;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    function updateSlide(slideNum) {
+      if (slideNum < 1) slideNum = 1;
+      if (slideNum > totalSlides) slideNum = totalSlides;
+      currentSlide = slideNum;
+
+      // Toggle active class
+      document.querySelectorAll('.slide').forEach((el, index) => {
+        if (index + 1 === currentSlide) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      });
+
+      // Update progress
+      const percent = (currentSlide / totalSlides) * 100;
+      progressFill.style.width = percent + '%';
+      slideCounter.innerText = `Slide ${currentSlide} of ${totalSlides}`;
+
+      // Update Speaker Notes
+      const data = slidesData[currentSlide - 1];
+      notesSlideNumber.innerText = currentSlide;
+      scriptBox.innerHTML = `<strong>🗣️ Verbal Script (~18s):</strong><br>"${data.script}"`;
+      qaBox.innerHTML = data.qa;
+
+      // Update button states
+      prevBtn.disabled = (currentSlide === 1);
+      nextBtn.innerText = (currentSlide === totalSlides) ? "Finish" : "Next (Right) →";
+    }
+
+    prevBtn.addEventListener('click', () => updateSlide(currentSlide - 1));
+    nextBtn.addEventListener('click', () => {
+      if (currentSlide < totalSlides) {
+        updateSlide(currentSlide + 1);
+      }
+    });
+
+    // Keyboard controls
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        if (currentSlide < totalSlides) updateSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentSlide > 1) updateSlide(currentSlide - 1);
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      } else if (e.key.toLowerCase() === 't') {
+        toggleTimer();
+      }
+    });
+
+    // Notes Toggle
+    function toggleNotes() {
+      notesContent.classList.toggle('collapsed');
+      toggleNotesBtn.classList.toggle('btn-active');
+    }
+    toggleNotesBtn.addEventListener('click', toggleNotes);
+    notesToggleHeader.addEventListener('click', toggleNotes);
+
+    // Fullscreen Toggle
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => alert(err.message));
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    // Export Slide as PNG using html2canvas
+    exportPngBtn.addEventListener('click', () => {
+      const activeSlide = document.querySelector('.slide.active');
+      exportPngBtn.innerText = "⏳ Capturing...";
+      html2canvas(activeSlide, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `slide_${String(currentSlide).padStart(2, '0')}_security_audit.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        exportPngBtn.innerText = "📸 Save Slide (PNG)";
+      }).catch(err => {
+        alert("Capture error: " + err);
+        exportPngBtn.innerText = "📸 Save Slide (PNG)";
+      });
+    });
+
+    // 3-Minute Timer Logic
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function toggleTimer() {
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        startTimerBtn.innerText = "Resume";
+      } else {
+        isTimerRunning = true;
+        startTimerBtn.innerText = "Pause";
+        timerInterval = setInterval(() => {
+          if (timerRemaining > 0) {
+            timerRemaining--;
+            timerDisplay.innerText = formatTime(timerRemaining);
+
+            if (timerRemaining <= 30) {
+              timerDisplay.className = "timer-display danger";
+            } else if (timerRemaining <= 60) {
+              timerDisplay.className = "timer-display warning";
+            } else {
+              timerDisplay.className = "timer-display";
+            }
+          } else {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            startTimerBtn.innerText = "Done";
+            alert("⏰ 3 Minutes Completed! Time to conclude and answer questions.");
+          }
+        }, 1000);
+      }
+    }
+
+    startTimerBtn.addEventListener('click', toggleTimer);
+
+    resetTimerBtn.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      timerRemaining = timerDuration;
+      timerDisplay.innerText = formatTime(timerRemaining);
+      timerDisplay.className = "timer-display";
+      startTimerBtn.innerText = "Start";
+    });
+
+    // Initialize Slide 1
+    updateSlide(1);
+  </script>
+</body>
+</html>
